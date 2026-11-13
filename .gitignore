@@ -1,0 +1,32 @@
+# OS / editors
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Архіви (zip для WordPress збираємо окремо)
+*.zip
+
+# WordPress: конфіг і дані (на випадок, якщо репозиторій колись буде вище за плагін і тему)
+wp-config.php
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+debug.log
+
+# Бази даних і бекапи
+*.sql
+*.sql.gz
+*.sqlite
+*.bak
+
+# Секрети
+.env
+.env.*
+*.pem
+*.key
+
+# Логи й залежності
+*.log
+node_modules/

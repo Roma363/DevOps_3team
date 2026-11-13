@@ -1,0 +1,62 @@
+/*
+Theme Name: Series Dark
+Description: Dark theme with poster card grid for Series List plugin. Black background, sky-blue accent.
+Version: 1.0.0
+Text Domain: series-dark
+*/
+
+:root {
+  --bg: #000;
+  --surface: #111116;
+  --surface-2: #1a1a22;
+  --border: #2a2a36;
+  --text: #e8e8ee;
+  --muted: #9a9aa8;
+  --accent: #38bdf8;
+  --accent-ink: #04141f;
+  --sl-accent: #38bdf8;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; }
+
+/* Header */
+.site-header { position: sticky; top: 0; z-index: 50; background: rgba(8, 8, 12, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+body.admin-bar .site-header { top: 32px; }
+@media (max-width: 782px) { body.admin-bar .site-header { top: 46px; } }
+.site-header .inner { max-width: 1280px; margin: 0 auto; padding: 0 20px; min-height: 60px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.site-title { font-weight: 800; font-size: 1.4rem; color: var(--text); }
+.site-title:hover { text-decoration: none; color: var(--accent); }
+.main-nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; flex-wrap: wrap; }
+.main-nav a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--text); }
+.main-nav a:hover, .main-nav .current-menu-item > a, .main-nav .current_page_item > a { background: var(--surface-2); color: var(--accent); text-decoration: none; }
+.header-user { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 0.92rem; }
+.header-user img { border-radius: 50%; vertical-align: middle; }
+
+/* Content */
+.site-main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+.entry-title { font-size: 2rem; margin: 0 0 18px; }
+.entry-content > :first-child { margin-top: 0; }
+.entry { margin-bottom: 32px; }
+
+/* Forms */
+input, select, textarea, button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+button, input[type="submit"] { cursor: pointer; }
+button:hover, input[type="submit"]:hover { border-color: var(--accent); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+input[type="checkbox"] { accent-color: var(--accent); }
+
+/* Plugin components in this theme */
+body .sl-wide { width: auto; left: auto; transform: none; }
+.sl-side { background: var(--surface); border: 1px solid var(--border); }
+.sl-cover { background: var(--surface-2); }
+.sl-table th, .sl-table td { border-color: var(--border); }
+.sl-tabs a { border-color: var(--border); color: var(--text); }
+.sl-tabs a:hover { border-color: var(--accent); text-decoration: none; }
+.sl-title { color: var(--text); }
+
+.site-footer { border-top: 1px solid var(--border); color: var(--muted); text-align: center; padding: 24px 20px; font-size: 0.9rem; }
