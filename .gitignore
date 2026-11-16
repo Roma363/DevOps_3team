@@ -23,7 +23,6 @@ debug.log
 
 # Секрети
 .env
-.env.*
 *.pem
 *.key
 

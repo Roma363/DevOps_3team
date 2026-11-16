@@ -1,0 +1,91 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: series_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  wordpress:
+    build: .
+    container_name: series_wp
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8080}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - wp_data:/var/www/html
+      - ./series-list:/var/www/html/wp-content/plugins/series-list
+      - ./series-darkblue:/var/www/html/wp-content/themes/series-darkblue
+      - ./data:/var/www/html/data:ro
+
+  # docker compose --profile setup run --rm wpcli
+  wpcli:
+    image: wordpress:cli-php8.2
+    profiles: ["setup"]
+    depends_on:
+      - wordpress
+    user: "33:33"
+    working_dir: /var/www/html
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+
+      WORDPRESS_CONFIG_EXTRA: |
+        if (isset($$_SERVER['HTTP_HOST'])) {
+          define('WP_HOME', 'http://' . $$_SERVER['HTTP_HOST']);
+          define('WP_SITEURL', 'http://' . $$_SERVER['HTTP_HOST']);
+        }
+    volumes:
+      - wp_data:/var/www/html
+      - ./series-list:/var/www/html/wp-content/plugins/series-list
+      - ./series-darkblue:/var/www/html/wp-content/themes/series-darkblue
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until [ -f wp-config.php ]; do echo "чекаю wp-config.php..."; sleep 3; done
+        wp core is-installed 2>/dev/null || wp core install \
+          --url="http://localhost:${WP_PORT:-8080}" \
+          --title="Series Project" \
+          --admin_user="${WP_ADMIN_USER}" \
+          --admin_password="${WP_ADMIN_PASSWORD}" \
+          --admin_email="${WP_ADMIN_EMAIL}" \
+          --skip-email
+        wp plugin activate series-list
+        wp theme activate series-darkblue
+        wp plugin list && wp theme list
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+
+volumes:
+  db_data:
+  wp_data:
