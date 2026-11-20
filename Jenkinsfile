@@ -1,7 +1,5 @@
-def PHP_IMAGE = 'php:8.2-cli'
-
 def runInPhp(String cmd) {
-	withEnv(["PHP_IMAGE=${PHP_IMAGE}", "RUN_CMD=${cmd}"]) {
+	withEnv(['PHP_IMAGE=php:8.2-cli', "RUN_CMD=${cmd}"]) {
 		sh '''
 			cid=$(docker create -w /app "$PHP_IMAGE" sh -c "$RUN_CMD")
 			docker cp . "$cid":/app
