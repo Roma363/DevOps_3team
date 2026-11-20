@@ -19,6 +19,11 @@ pipeline {
 		disableConcurrentBuilds()
 	}
 
+	triggers {
+		githubPush()
+		pollSCM('H/5 * * * *')
+	}
+
 	environment {
 		COMPOSE_PROJECT_NAME = 'series'
 		DOCKER_BUILDKIT = '0'
