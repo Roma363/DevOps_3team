@@ -21,6 +21,9 @@ pipeline {
 
 	environment {
 		COMPOSE_PROJECT_NAME = 'series'
+		DOCKER_BUILDKIT = '0'
+		COMPOSE_DOCKER_CLI_BUILD = '0'
+		COMPOSE_BAKE = 'false'
 	}
 
 	stages {
