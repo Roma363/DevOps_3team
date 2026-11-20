@@ -52,14 +52,14 @@ pipeline {
 
 		stage('Build') {
 			steps {
-				sh 'docker build -t series-wp:${BUILD_NUMBER} -t series-wp:latest .'
+				sh 'docker build -f Dockerfile.ci -t series-wp:${BUILD_NUMBER} -t series-wp:latest .'
 			}
 		}
 
 		stage('Deploy') {
 			steps {
 				sh '[ -f .env ] || cp .env.example .env'
-				sh 'docker compose up -d --build'
+				sh 'docker compose -f docker-compose.ci.yml up -d --build --remove-orphans'
 			}
 		}
 
