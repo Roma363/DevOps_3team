@@ -59,7 +59,7 @@ pipeline {
 		stage('Deploy') {
 			steps {
 				sh '[ -f .env ] || cp .env.example .env'
-				sh 'docker compose -f docker-compose.ci.yml up -d --build --remove-orphans'
+				sh 'docker compose -f docker-compose.ci.yml up -d --build -V --remove-orphans'
 			}
 		}
 
