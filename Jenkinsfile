@@ -1,38 +1,78 @@
+def PHP_IMAGE = 'php:8.2-cli'
+
+def runInPhp(String cmd) {
+	withEnv(["PHP_IMAGE=${PHP_IMAGE}", "RUN_CMD=${cmd}"]) {
+		sh '''
+			cid=$(docker create -w /app "$PHP_IMAGE" sh -c "$RUN_CMD")
+			docker cp . "$cid":/app
+			rc=0
+			docker start -a "$cid" || rc=$?
+			docker rm -f "$cid" >/dev/null
+			exit $rc
+		'''
+	}
+}
+
 pipeline {
 	agent any
+
+	options {
+		timestamps()
+		timeout(time: 20, unit: 'MINUTES')
+		disableConcurrentBuilds()
+	}
+
+	environment {
+		COMPOSE_PROJECT_NAME = 'series'
+	}
+
 	stages {
 		stage('Checkout') {
 			steps {
-				echo 'TODO: зберегти код застосунку'
-			}		
+				checkout scm
+				sh 'git log -1 --oneline'
+			}
 		}
+
 		stage('Lint') {
 			steps {
-				echo 'TODO: лінгинг коду'
+				script {
+					runInPhp('''find . -name "*.php" -print0 | xargs -0 -n1 php -l > /tmp/lint.log 2>&1 || { grep -v "^No syntax errors" /tmp/lint.log; exit 1; }; echo "PHP lint OK"''')
+				}
 			}
 		}
+
 		stage('Test') {
 			steps {
-				echo 'TODO: юніт-тести'
+				script {
+					runInPhp('curl -fsSL -o /usr/local/bin/phpunit https://phar.phpunit.de/phpunit-10.phar && chmod +x /usr/local/bin/phpunit && phpunit')
+				}
 			}
 		}
+
 		stage('Build') {
-            		steps {
-                		echo 'TODO: docker build застосунку'
-            		}
-        	}
-        	stage('Deploy') {
-            		steps {
-				echo 'TODO: docker compose up -d'
-            		}
-        	}
-        	stage('Smoke') {
-            		steps {
-                		echo 'TODO: curl — перевірити, що сайт живий'
-            		}
-        	}
+			steps {
+				sh 'docker build -t series-wp:${BUILD_NUMBER} -t series-wp:latest .'
+			}
+		}
+
+		stage('Deploy') {
+			steps {
+				sh '[ -f .env ] || cp .env.example .env'
+				sh 'docker compose up -d --build'
+			}
+		}
+
+		stage('Smoke') {
+			steps {
+				sh '''
+					docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" curlimages/curl:latest \
+						-fsSL --retry 12 --retry-all-errors --retry-delay 5 -o /dev/null -w "HTTP %{http_code}\\n" http://wordpress/
+				'''
+			}
+		}
 	}
-	
+
 	post {
 		success { echo 'Pipeline completed successfully' }
 		failure { echo 'Pipeline ended with error' }
