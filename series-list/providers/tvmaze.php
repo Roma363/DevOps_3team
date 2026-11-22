@@ -4,6 +4,44 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+//series meta key => key in provider data
+function sl_tvmaze_fields() {
+    return ['sl_poster' => 'poster', 'sl_rating' => 'rating', 'sl_genre' => 'genre', 'sl_episodes' => 'episodes'];
+}
+
+function sl_needs_fill($id, $force) {
+    if ($force || trim((string) get_post_field('post_content', $id)) === '') {
+        return true;
+    }
+    foreach (array_keys(sl_tvmaze_fields()) as $meta) {
+        if (get_post_meta($id, $meta, true) === '') {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Saves series fields. Returns 'ok' or 'skip'.
+function sl_save_fields($id, $force, $f) {
+    $changed = false;
+    foreach (sl_tvmaze_fields() as $meta => $k) {
+        $val = isset($f[$k]) ? (string) $f[$k] : '';
+        if ($val !== '' && ($force || get_post_meta($id, $meta, true) === '')) {
+            update_post_meta($id, $meta, $val);
+            $changed = true;
+        }
+    }
+    $ov = trim((string) ($f['overview'] ?? ''));
+    if ($ov !== '' && ($force || trim((string) get_post_field('post_content', $id)) === '')) {
+        wp_update_post(wp_slash(['ID' => $id, 'post_content' => wp_kses_post($ov)]));
+        $changed = true;
+    }
+    if ($changed) {
+        update_option('sl_tvmaze_used', '1', false);
+    }
+    return $changed ? 'ok' : 'skip';
+}
+
 //GET request to TVmaze. Returns array, null (404), or WP_Error. TVmaze rate limit: 20 requests / 10 s.
 function sl_tvmaze_get($path, $params = [], $retry = true) {
     usleep(500000);
@@ -83,5 +121,5 @@ function sl_tvmaze_fill($id, $force) {
         'genre'    => implode(', ', array_slice($show['genres'] ?? [], 0, 2)),
         'episodes' => $eps ? (string) $eps : '',
         'overview' => $show['summary'] ?? '',
-    ], 'sl_tvmaze_used');
+    ]);
 }

@@ -7,7 +7,6 @@
 .sl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
 .sl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; }
 .sl-card { min-width: 0; }
-.sl-card[hidden] { display: none; }
 .sl-cover { position: relative; display: block; border-radius: 10px; overflow: hidden; aspect-ratio: 2 / 3; background: rgba(128, 128, 128, 0.2); }
 .sl-cover .sl-poster { width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block; transition: transform 0.25s; }
 .sl-cover:hover .sl-poster { transform: scale(1.04); }
@@ -20,7 +19,6 @@
 .sl-rate { top: 8px; left: 8px; background: rgba(0, 0, 0, 0.75); }
 .sl-rank { bottom: 8px; left: 8px; background: rgba(0, 0, 0, 0.75); }
 .sl-badge { top: 8px; right: 8px; background: #475569; }
-.sl-badge[hidden], .sl-heart-badge[hidden] { display: none; }
 .sl-badge[data-s="watched"] { background: #16a34a; }
 .sl-badge[data-s="watching"] { background: #0284c7; }
 .sl-badge[data-s="planned"] { background: #d97706; }

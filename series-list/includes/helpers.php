@@ -19,9 +19,10 @@ function sl_table() {
     return $wpdb->prefix . 'sl_user_series';
 }
 
-function sl_top_series($limit = 100) {
+function sl_top_series($limit = 100, $fields = '') {
     return get_posts([
         'post_type'   => 'series',
+        'fields'      => $fields,
         'post_status' => 'publish',
         'numberposts' => $limit,
         'meta_key'    => 'sl_rank',

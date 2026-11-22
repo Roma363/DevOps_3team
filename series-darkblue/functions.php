@@ -27,15 +27,10 @@ function sd_fallback_menu() {
         $exclude[] = $sample->ID;
     }
 
-    $items = [];
-    foreach ($ids as $id) {
-        if (get_post($id)) {
-            $items[] = $id;
-        }
-    }
-    foreach (get_pages(['exclude' => $exclude]) as $pg) {
-        $items[] = $pg->ID;
-    }
+    $items = array_merge(
+        array_filter($ids, 'get_post'),
+        wp_list_pluck(get_pages(['exclude' => $exclude]), 'ID')
+    );
 
     echo '<ul>';
     foreach ($items as $id) {

@@ -74,29 +74,28 @@
   }
 
   document.addEventListener('change', function (e) {
-    var box = e.target.closest ? e.target.closest('.sl-controls') : null;
-    if (box) {
-      if (e.target.classList.contains('sl-status')) send(box, { status: e.target.value });
-      else if (e.target.classList.contains('sl-score')) send(box, { score: e.target.value });
-      return;
-    }
-    if (e.target.id === 'sl-f' || e.target.id === 'sl-y1' || e.target.id === 'sl-y2') applyFilter();
+    var box = e.target.closest('.sl-controls');
+    if (!box) return;
+    if (e.target.classList.contains('sl-status')) send(box, { status: e.target.value });
+    else if (e.target.classList.contains('sl-score')) send(box, { score: e.target.value });
   });
 
+  var FILTERS = ['sl-q', 'sl-f', 'sl-y1', 'sl-y2'];
+
   document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.sl-fav') : null;
+    var b = e.target.closest('.sl-fav');
     if (b) {
       send(b.closest('.sl-controls'), { favorite: !b.classList.contains('on') });
       return;
     }
     if (e.target.id === 'sl-reset') {
-      ['sl-q', 'sl-y1', 'sl-y2'].forEach(function (id) { if ($(id)) $(id).value = ''; });
-      if ($('sl-f')) $('sl-f').value = '';
+      FILTERS.forEach(function (id) { if ($(id)) $(id).value = ''; });
       applyFilter();
     }
   });
 
+  // 'input' fires for text, number and select fields
   document.addEventListener('input', function (e) {
-    if (e.target.id === 'sl-q' || e.target.id === 'sl-y1' || e.target.id === 'sl-y2') applyFilter();
+    if (FILTERS.indexOf(e.target.id) !== -1) applyFilter();
   });
 })();

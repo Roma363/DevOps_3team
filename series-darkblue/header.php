@@ -28,7 +28,7 @@
         <a href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>">Log out</a>
       <?php else : ?>
         <a href="<?php echo esc_url(wp_login_url()); ?>">Log in</a>
-        <?php if (wp_registration_url()) : ?>
+        <?php if (get_option('users_can_register')) : ?>
           <a href="<?php echo esc_url(wp_registration_url()); ?>">Register</a>
         <?php endif; ?>
       <?php endif; ?>

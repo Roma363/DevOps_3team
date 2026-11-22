@@ -5,20 +5,26 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-function sl_controls($sid, $row) {
-    if (!is_user_logged_in()) {
-        return '';
+function sl_status_options($selected = '') {
+    $h = '';
+    foreach (sl_statuses() as $k => $l) {
+        $h .= '<option value="' . esc_attr($k) . '"' . selected($selected, $k, false) . '>' . esc_html($l) . '</option>';
     }
+    return $h;
+}
+
+function sl_login_link() {
+    return '<a href="' . esc_url(wp_login_url(get_permalink())) . '">Log in</a>';
+}
+
+//callers must check that the user is logged in
+function sl_controls($sid, $row) {
     $st    = $row ? (string) $row->status : '';
     $fav   = $row ? (int) $row->favorite : 0;
     $score = $row ? (int) $row->score : 0;
 
     $h  = '<div class="sl-controls" data-series="' . (int) $sid . '">';
-    $h .= '<select class="sl-status" aria-label="Status"><option value="">— status —</option>';
-    foreach (sl_statuses() as $k => $l) {
-        $h .= '<option value="' . esc_attr($k) . '"' . selected($st, $k, false) . '>' . esc_html($l) . '</option>';
-    }
-    $h .= '</select>';
+    $h .= '<select class="sl-status" aria-label="Status"><option value="">— status —</option>' . sl_status_options($st) . '</select>';
     $h .= '<button type="button" class="sl-fav' . ($fav ? ' on' : '') . '" title="Favorite" aria-label="Favorite">&#9829;</button>';
     $h .= '<select class="sl-score" aria-label="Score"><option value="">Score</option>';
     for ($i = 10; $i >= 1; $i--) {
@@ -70,10 +76,7 @@ function sl_filter_panel($uid) {
     echo '<aside class="sl-side"><h3>Filters</h3>';
     echo '<label>Search<input type="search" id="sl-q" placeholder="Title…"></label>';
     if ($uid) {
-        echo '<label>My List<select id="sl-f"><option value="">All</option>';
-        foreach (sl_statuses() as $k => $l) {
-            echo '<option value="' . esc_attr($k) . '">' . esc_html($l) . '</option>';
-        }
+        echo '<label>My List<select id="sl-f"><option value="">All</option>' . sl_status_options();
         echo '<option value="fav">Favorites</option><option value="none">No status</option></select></label>';
     }
     echo '<div class="sl-range"><span>Release Year</span><div><input type="number" id="sl-y1" placeholder="From"><input type="number" id="sl-y2" placeholder="To"></div></div>';

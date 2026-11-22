@@ -25,9 +25,9 @@ require_once SL_DIR . 'includes/rest.php';
 require_once SL_DIR . 'includes/components.php';
 require_once SL_DIR . 'includes/shortcodes.php';
 require_once SL_DIR . 'includes/frontend.php';
+require_once SL_DIR . 'includes/register.php';
 
 //data providers
-require_once SL_DIR . 'providers/shared.php';
 require_once SL_DIR . 'providers/tvmaze.php';
 
 //admin

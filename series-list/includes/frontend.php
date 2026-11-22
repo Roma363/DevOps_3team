@@ -24,7 +24,7 @@ add_filter('the_content', function ($content) {
         $html .= '<p>' . implode(' &middot; ', $info) . '</p>';
     }
     $uid = get_current_user_id();
-    $html .= $uid ? sl_controls($id, sl_user_row($uid, $id)) : '<p class="sl-note"><a href="' . esc_url(wp_login_url(get_permalink())) . '">Log in</a> to add to your list.</p>';
+    $html .= $uid ? sl_controls($id, sl_user_row($uid, $id)) : '<p class="sl-note">' . sl_login_link() . ' to add to your list.</p>';
     $html .= '</div>';
 
     return $html . $content;

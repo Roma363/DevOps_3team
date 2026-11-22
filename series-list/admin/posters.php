@@ -19,15 +19,7 @@ add_action('wp_ajax_sl_posters_batch', function () {
     $force  = !empty($_POST['force']);
     $batch  = 2;
 
-    $ids = get_posts([
-        'post_type'   => 'series',
-        'post_status' => 'publish',
-        'fields'      => 'ids',
-        'numberposts' => -1,
-        'meta_key'    => 'sl_rank',
-        'orderby'     => 'meta_value_num',
-        'order'       => 'ASC',
-    ]);
+    $ids   = sl_top_series(-1, 'ids');
     $total = count($ids);
     $log   = [];
 

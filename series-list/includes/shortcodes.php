@@ -22,10 +22,9 @@ function sl_sc_top() {
     ob_start();
 
     if (!$uid) {
-        $reg = wp_registration_url();
-        echo '<p class="sl-note"><a href="' . esc_url(wp_login_url(get_permalink())) . '">Log in</a>';
-        if ($reg) {
-            echo ' or <a href="' . esc_url($reg) . '">register</a>';
+        echo '<p class="sl-note">' . sl_login_link();
+        if (get_option('users_can_register')) {
+            echo ' or <a href="' . esc_url(wp_registration_url()) . '">register</a>';
         }
         echo ' to track your own list.</p>';
     }
@@ -37,12 +36,8 @@ function sl_sc_top() {
     echo '</div><p class="sl-empty" id="sl-empty" hidden>No results found.</p></div>';
     sl_filter_panel($uid);
     echo '</div>';
-    $src = [];
     if (get_option('sl_tvmaze_used')) {
-        $src[] = 'Posters and data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA).';
-    }
-    if ($src) {
-        echo '<p class="sl-attrib">' . implode(' ', $src) . '</p>';
+        echo '<p class="sl-attrib">Posters and data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA).</p>';
     }
 
     return '<div class="sl-wide">' . ob_get_clean() . '</div>';
@@ -57,7 +52,7 @@ function sl_sc_profile() {
     $login = isset($_GET['sl_user']) ? sanitize_user(wp_unslash($_GET['sl_user'])) : '';
     $user  = $login ? get_user_by('login', $login) : (is_user_logged_in() ? wp_get_current_user() : null);
     if (!$user) {
-        return '<p>User not found. <a href="' . esc_url(wp_login_url(get_permalink())) . '">Log in</a> to view your profile.</p>';
+        return '<p>User not found. ' . sl_login_link() . ' to view your profile.</p>';
     }
 
     $own     = get_current_user_id() === $user->ID;
@@ -72,31 +67,26 @@ function sl_sc_profile() {
         $tab = 'all';
     }
 
-    $t = sl_table();
-    $c = $wpdb->get_row($wpdb->prepare(
-        "SELECT COUNT(*) AS total, SUM(u.favorite) AS favorite,
-                SUM(u.status='watching') AS watching, SUM(u.status='watched') AS watched,
-                SUM(u.status='planned') AS planned, SUM(u.status='dropped') AS dropped
-         FROM $t u JOIN {$wpdb->posts} p ON p.ID = u.series_id
-         WHERE u.user_id = %d AND p.post_status = 'publish'",
-        $user->ID
-    ), ARRAY_A);
-    $c['all'] = $c['total'];
-
-    $where = '';
-    $args  = [$user->ID];
-    if ($tab === 'favorite') {
-        $where = ' AND u.favorite = 1';
-    } elseif (isset(sl_statuses()[$tab])) {
-        $where  = ' AND u.status = %s';
-        $args[] = $tab;
-    }
-    $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT u.* FROM $t u JOIN {$wpdb->posts} p ON p.ID = u.series_id
-         WHERE u.user_id = %d AND p.post_status = 'publish'$where
+    //all user's rows at once; tab counts and tab filter are done in PHP
+    $all = $wpdb->get_results($wpdb->prepare(
+        'SELECT u.* FROM ' . sl_table() . " u JOIN {$wpdb->posts} p ON p.ID = u.series_id
+         WHERE u.user_id = %d AND p.post_status = 'publish'
          ORDER BY u.updated_at DESC",
-        ...$args
+        $user->ID
     ));
+
+    $c = array_fill_keys(array_keys($tabs), 0);
+    $c['all'] = count($all);
+    foreach ($all as $r) {
+        $c['favorite'] += (int) $r->favorite;
+        if (isset(sl_statuses()[(string) $r->status])) {
+            $c[$r->status]++;
+        }
+    }
+
+    $rows = array_filter($all, function ($r) use ($tab) {
+        return $tab === 'all' || ($tab === 'favorite' ? (bool) $r->favorite : $r->status === $tab);
+    });
 
     ob_start();
     echo '<div class="sl-profile-head">' . get_avatar($user->ID, 64) . '<h2>' . esc_html($user->display_name) . '</h2></div>';

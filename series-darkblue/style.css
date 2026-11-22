@@ -14,7 +14,7 @@ Text Domain: series-dark
   --muted: #9a9aa8;
   --accent: #38bdf8;
   --accent-ink: #04141f;
-  --sl-accent: #38bdf8;
+  --sl-accent: var(--accent);
 }
 
 * { box-sizing: border-box; }
